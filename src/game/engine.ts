@@ -395,8 +395,10 @@ export class GermInvasionEngine {
       return dist(this.player.x, this.player.y, p.x, p.y) > radius * 0.9;
     });
 
-    // Damage & poison enemies
-    for (const enemy of this.enemies) {
+    // Damage & poison enemies (iterate safely while damageEnemy may remove dead enemies)
+    for (let i = this.enemies.length - 1; i >= 0; i--) {
+      const enemy = this.enemies[i];
+      if (!enemy) continue;
       if (dist(this.player.x, this.player.y, enemy.x, enemy.y) <= radius + enemy.radius) {
         enemy.poisonTimer = 3.2;
         enemy.poisonTickTimer = 0.5;
@@ -604,11 +606,16 @@ export class GermInvasionEngine {
 
     this.updateHazards(dt);
     this.updatePlayer(dt);
+    if (this.phase !== 'PLAYING') return;
     this.updateTowers(dt);
     this.updateEnemies(dt);
+    if (this.phase !== 'PLAYING') return;
     this.updateBossPhase(dt);
+    if (this.phase !== 'PLAYING') return;
     this.updateTelegraphs(dt);
+    if (this.phase !== 'PLAYING') return;
     this.updateProjectiles(dt);
+    if (this.phase !== 'PLAYING') return;
     this.updateNutrients(dt);
     this.updateParticlesAndTexts(dt);
 
@@ -680,12 +687,16 @@ export class GermInvasionEngine {
 
       // Dash ram impact against enemies
       const ramDmg = Math.round(p.attack * 1.35);
-      for (const e of this.enemies) {
+      for (let i = this.enemies.length - 1; i >= 0; i--) {
+        const e = this.enemies[i];
+        if (!e) continue;
         if (dist(p.x, p.y, e.x, e.y) <= p.radius + e.radius + 6 && e.hitFlash <= 0) {
           this.damageEnemy(e, ramDmg, '#4ADE80');
-          const pushAng = Math.atan2(e.y - p.y, e.x - p.x);
-          e.x += Math.cos(pushAng) * 28;
-          e.y += Math.sin(pushAng) * 28;
+          if (e.hp > 0) {
+            const pushAng = Math.atan2(e.y - p.y, e.x - p.x);
+            e.x += Math.cos(pushAng) * 28;
+            e.y += Math.sin(pushAng) * 28;
+          }
         }
       }
     } else {
@@ -951,6 +962,7 @@ export class GermInvasionEngine {
       // Contact damage to player
       if (dToPlayer <= e.radius + p.radius - 2) {
         this.damagePlayer(e.damage);
+        if (this.phase !== 'PLAYING') return;
       }
     }
   }
@@ -1367,7 +1379,9 @@ export class GermInvasionEngine {
   private updateTelegraphs(dt: number): void {
     const p = this.player;
     for (let i = this.telegraphs.length - 1; i >= 0; i--) {
+      if (this.phase !== 'PLAYING') return;
       const t = this.telegraphs[i];
+      if (!t) continue;
       t.elapsed += dt;
       if (t.elapsed >= t.duration) {
         if (t.onTrigger === 'aoe_blast') {
@@ -1437,7 +1451,9 @@ export class GermInvasionEngine {
     const p = this.player;
 
     for (let i = this.projectiles.length - 1; i >= 0; i--) {
+      if (this.phase !== 'PLAYING') return;
       const proj = this.projectiles[i];
+      if (!proj) continue;
       proj.x += proj.vx * dt;
       proj.y += proj.vy * dt;
       proj.life -= dt;
@@ -1474,12 +1490,15 @@ export class GermInvasionEngine {
           ) {
             this.damageBoss(proj.damage);
             hit = true;
+            if (this.phase !== 'PLAYING') return;
           }
         }
 
         // Check enemies
         if (!hit) {
-          for (const enemy of this.enemies) {
+          for (let j = this.enemies.length - 1; j >= 0; j--) {
+            const enemy = this.enemies[j];
+            if (!enemy) continue;
             if (dist(proj.x, proj.y, enemy.x, enemy.y) <= enemy.radius + proj.radius) {
               this.damageEnemy(enemy, proj.damage);
               hit = true;
@@ -1490,7 +1509,9 @@ export class GermInvasionEngine {
 
         if (hit) {
           this.spawnBurst(proj.x, proj.y, proj.color, 4, 95);
-          this.projectiles.splice(i, 1);
+          if (this.projectiles[i] === proj) {
+            this.projectiles.splice(i, 1);
+          }
         }
       } else {
         // Enemy projectile hitting player
@@ -1500,7 +1521,10 @@ export class GermInvasionEngine {
             p.slowTimer = Math.max(p.slowTimer, 1.8);
           }
           this.spawnBurst(proj.x, proj.y, proj.color, 5, 110);
-          this.projectiles.splice(i, 1);
+          if (this.projectiles[i] === proj) {
+            this.projectiles.splice(i, 1);
+          }
+          if (this.phase !== 'PLAYING') return;
         }
       }
     }
