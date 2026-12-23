@@ -1,11 +1,23 @@
-<div align="center">
+# 세균의 몸속 침입 대작전 (Germ Invasion)
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+플레이어가 **세균**이 되어 인체 5개 기관에 배치된 **면역세포 타워 3개**와 각 기관의 **스테이지 보스**를 돌파하는 순수 프론트엔드 2D 역 타워 디펜스 액션·전략 게임입니다.
 
-  <h1>Built with AI Studio</h2>
+## 주요 특징
+- **5개 인체 기관 스테이지**: 피부 장벽(입구) → 기도·점막 → 혈관 고속도로 → 림프절 요새 → 심장 코어(최종)
+- **타워 3개 파괴 미션 & 보스전**: 스테이지당 3개의 면역세포 타워를 모두 파괴하면 기관별 고유 보스가 등장합니다.
+- **깔끔한 아케이드 플랫 벡터 그래픽**: HTML5 Canvas HiDPI 렌더링과 명확한 피아 구분 실루엣
+- **PC & 모바일 조작 지원**: WASD/방향키 + 마우스 조준 사격, 2종 액티브 스킬(독소 분사, 급속 돌진) 및 모바일 가상 조이스틱
+- **브라우저 기록 저장 & 효과음**: `localStorage`(`germ_invasion_best_record`) 기반 최고 기록 저장 및 Web Audio API 효과음
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+## 로컬 실행 및 빌드
+```bash
+npm install
+npm run dev
+npm run build
+```
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
-
-</div>
+## Vercel 정적 배포
+백엔드 서버 파일 없이 순수 프론트엔드 정적 빌드(`dist/`)로 동작합니다.
+1. 이 저장소를 GitHub에 푸시합니다.
+2. [Vercel](https://vercel.com)에서 새 프로젝트로 저장소를 연결합니다.
+3. 기본 설정(Build Command: `npm run build`, Output Directory: `dist`)으로 즉시 배포됩니다.

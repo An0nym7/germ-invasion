@@ -1,0 +1,6 @@
+{
+  "name": "세균의 몸속 침입 대작전 (Germ Invasion)",
+  "description": "세균이 되어 인체 5개 기관의 면역세포 타워 3개와 보스를 돌파하는 2D 역 타워 디펜스 아케이드 게임",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
